@@ -1,0 +1,52 @@
+Limit  (cost=52123.54..57268.74 rows=10 width=118) (actual time=131.178..134.601 rows=10 loops=1)
+  Buffers: shared hit=49720
+  CTE nn
+    ->  Limit  (cost=51539.47..51539.97 rows=200 width=31) (actual time=128.807..128.848 rows=200 loops=1)
+          Buffers: shared hit=40320
+          ->  Sort  (cost=51539.47..52042.86 rows=201357 width=31) (actual time=128.805..128.830 rows=200 loops=1)
+                Sort Key: ((e.embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146,- ...[vector literal truncated]
+                Sort Method: top-N heapsort  Memory: 48kB
+                Buffers: shared hit=40320
+                ->  Seq Scan on review_embedding e  (cost=0.00..42836.96 rows=201357 width=31) (actual time=0.005..105.942 rows=201384 loops=1)
+                      Buffers: shared hit=40320
+  ->  Result  (cost=583.57..103487.63 rows=200 width=118) (actual time=131.177..134.596 rows=10 loops=1)
+        Buffers: shared hit=49720
+        ->  Sort  (cost=583.57..584.07 rows=200 width=86) (actual time=130.675..130.679 rows=10 loops=1)
+              Sort Key: (round((sum(('1'::double precision - nn.dist)))::numeric, 3)) DESC
+              Sort Method: top-N heapsort  Memory: 26kB
+              Buffers: shared hit=41720
+              ->  HashAggregate  (cost=576.25..579.25 rows=200 width=86) (actual time=130.583..130.644 rows=119 loops=1)
+                    Group Key: b.business_id
+                    Batches: 1  Memory Usage: 64kB
+                    Buffers: shared hit=41720
+                    ->  Nested Loop  (cost=0.70..574.25 rows=200 width=54) (actual time=128.870..130.480 rows=200 loops=1)
+                          Buffers: shared hit=41720
+                          ->  Nested Loop  (cost=0.42..513.90 rows=200 width=31) (actual time=128.857..129.985 rows=200 loops=1)
+                                Buffers: shared hit=41120
+                                ->  CTE Scan on nn  (cost=0.00..4.00 rows=200 width=70) (actual time=128.811..128.899 rows=200 loops=1)
+                                      Buffers: shared hit=40320
+                                ->  Index Scan using review_pkey on review r  (cost=0.42..2.55 rows=1 width=46) (actual time=0.005..0.005 rows=1 loops=200)
+                                      Index Cond: ((review_id)::text = (nn.review_id)::text)
+                                      Buffers: shared hit=800
+                          ->  Index Scan using business_pkey on business b  (cost=0.28..0.30 rows=1 width=46) (actual time=0.002..0.002 rows=1 loops=200)
+                                Index Cond: ((business_id)::text = (r.business_id)::text)
+                                Buffers: shared hit=600
+        SubPlan 2
+          ->  Limit  (cost=514.50..514.50 rows=1 width=40) (actual time=0.390..0.390 rows=1 loops=10)
+                Buffers: shared hit=8000
+                ->  Sort  (cost=514.50..514.50 rows=1 width=40) (actual time=0.389..0.389 rows=1 loops=10)
+                      Sort Key: n2.dist
+                      Sort Method: top-N heapsort  Memory: 25kB
+                      Buffers: shared hit=8000
+                      ->  Nested Loop  (cost=0.42..514.49 rows=1 width=40) (actual time=0.058..0.386 rows=5 loops=10)
+                            Buffers: shared hit=8000
+                            ->  CTE Scan on nn n2  (cost=0.00..4.00 rows=200 width=70) (actual time=0.000..0.012 rows=200 loops=10)
+                            ->  Index Scan using review_pkey on review r2  (cost=0.42..2.55 rows=1 width=207) (actual time=0.002..0.002 rows=0 loops=2000)
+                                  Index Cond: ((review_id)::text = (n2.review_id)::text)
+                                  Filter: ((business_id)::text = (b.business_id)::text)
+                                  Rows Removed by Filter: 1
+                                  Buffers: shared hit=8000
+Planning:
+  Buffers: shared hit=9
+Planning Time: 0.325 ms
+Execution Time: 134.659 ms

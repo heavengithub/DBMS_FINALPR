@@ -1,0 +1,31 @@
+digraph arch {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.25, compound=true];
+  node  [fontname="Helvetica", fontsize=10, shape=box, style="rounded,filled", fillcolor="#f5f5f5", color="#888888"];
+  edge  [fontname="Helvetica", fontsize=9, color="#555555"];
+
+  subgraph cluster_src { label="1  Sources"; style="rounded,dashed"; color="#aaaaaa"; fontsize=11;
+    yelp [label="Yelp Open Dataset\nbusiness / review / user\n.json (JSON lines)"];
+    synth [label="Synthetic generator\n(same format, injected\ndefects + ground truth)"]; }
+
+  subgraph cluster_etl { label="2  ETL (Python, one transaction)"; style="rounded,dashed"; color="#aaaaaa"; fontsize=11;
+    load [label="load_yelp.py\nfilter city + Restaurants\nclean attrs / hours\nstaging + set-based DQ rules\nCOPY, rebuild stats", fillcolor="#dbe9fa", color="#257de0"];
+    embed [label="embed_reviews.py\nMiniLM-L6 (or LSA)\n384-d unit vectors\nbinary COPY", fillcolor="#d4f3ec", color="#00b894"]; }
+
+  subgraph cluster_db { label="3  PostgreSQL 16 + pgvector"; style="rounded"; color="#257de0"; fontsize=11; penwidth=1.5;
+    rel [label="Relational core\nbusiness, category, hours,\nuser, review (BCNF)\nB+-tree indexes", fillcolor="#dbe9fa", color="#257de0"];
+    json [label="JSON attributes\nB+-tree on JSON values", fillcolor="#fff1d0", color="#f2a600"];
+    vec [label="review_embedding\nvector(384), HNSW\nmv_business_embedding", fillcolor="#d4f3ec", color="#00b894"];
+    trg [label="Triggers\nvalidate · stats · invalidate\nCHECK / FK constraints", fillcolor="#fde3d3", color="#f47230"];
+    lin [label="ingest_run (lineage)\ndata_quality_issue\nviews + reader role", fillcolor="#eeeeee"]; }
+
+  subgraph cluster_use { label="4  Access"; style="rounded,dashed"; color="#aaaaaa"; fontsize=11;
+    app [label="Streamlit app\nsearch · restaurant page\nanalytics · post review\nplans · data quality", fillcolor="#dbe9fa", color="#257de0"];
+    evalh [label="eval/run_experiments.py\nEXPLAIN ANALYZE, recall\n→ results/*.csv, plans"];
+    tests [label="pytest\nconstraints, triggers,\nrollback, concurrency"]; }
+
+  yelp -> load; synth -> load;
+  load -> rel [label="COPY"]; load -> json; load -> lin [label="issues,\nSHA-256"];
+  rel -> embed [label="reviews_missing_\nembedding"]; embed -> vec [label="vectors"];
+  app -> rel [label="SQL (psycopg,\nbound params)", dir=both]; app -> vec [label="query vector\n(same model)"];
+  evalh -> rel; tests -> trg;
+}

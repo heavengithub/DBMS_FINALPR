@@ -1,0 +1,69 @@
+Sort  (cost=7124.93..7125.29 rows=144 width=112) (actual time=77.764..77.783 rows=91 loops=1)
+  Sort Key: g.cuisine, g.avg_stars DESC, g.n_reviews DESC
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=447
+  CTE rated
+    ->  Hash Join  (cost=544.48..909.62 rows=11633 width=58) (actual time=2.726..9.303 rows=8152 loops=1)
+          Hash Cond: ((b.business_id)::text = (s.business_id)::text)
+          Buffers: shared hit=447
+          ->  Hash Join  (cost=385.22..719.80 rows=11633 width=71) (actual time=1.584..6.354 rows=8152 loops=1)
+                Hash Cond: (bc.category_id = c.category_id)
+                Buffers: shared hit=397
+                ->  Hash Join  (cost=383.49..682.01 rows=12034 width=66) (actual time=1.565..5.067 rows=12066 loops=1)
+                      Hash Cond: ((bc.business_id)::text = (b.business_id)::text)
+                      Buffers: shared hit=396
+                      ->  Seq Scan on business_category bc  (cost=0.00..259.30 rows=14930 width=27) (actual time=0.002..0.914 rows=14930 loops=1)
+                            Buffers: shared hit=110
+                      ->  Hash  (cost=334.56..334.56 rows=3914 width=39) (actual time=1.553..1.555 rows=3914 loops=1)
+                            Buckets: 4096  Batches: 1  Memory Usage: 305kB
+                            Buffers: shared hit=286
+                            ->  Seq Scan on business b  (cost=0.00..334.56 rows=3914 width=39) (actual time=0.004..1.026 rows=3914 loops=1)
+                                  Filter: is_open
+                                  Rows Removed by Filter: 942
+                                  Buffers: shared hit=286
+                ->  Hash  (cost=1.38..1.38 rows=29 width=13) (actual time=0.013..0.014 rows=29 loops=1)
+                      Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                      Buffers: shared hit=1
+                      ->  Seq Scan on category c  (cost=0.00..1.38 rows=29 width=13) (actual time=0.005..0.009 rows=29 loops=1)
+                            Filter: (name <> 'Restaurants'::text)
+                            Rows Removed by Filter: 1
+                            Buffers: shared hit=1
+          ->  Hash  (cost=98.56..98.56 rows=4856 width=33) (actual time=1.129..1.130 rows=4856 loops=1)
+                Buckets: 8192  Batches: 1  Memory Usage: 382kB
+                Buffers: shared hit=50
+                ->  Seq Scan on business_review_stats s  (cost=0.00..98.56 rows=4856 width=33) (actual time=0.006..0.467 rows=4856 loops=1)
+                      Buffers: shared hit=50
+  CTE gems
+    ->  Hash Join  (cost=297.82..622.24 rows=431 width=174) (actual time=13.469..15.405 rows=1032 loops=1)
+          Hash Cond: (r.cuisine = ca.cuisine)
+          Join Filter: ((r.n_reviews)::numeric < ca.avg_reviews)
+          Rows Removed by Join Filter: 394
+          Buffers: shared hit=447
+          ->  CTE Scan on rated r  (cost=0.00..319.91 rows=1293 width=142) (actual time=2.738..4.171 rows=1426 loops=1)
+                Filter: ((n_reviews >= '5'::smallint) AND ((avg_stars)::double precision >= '4.2'::double precision))
+                Rows Removed by Filter: 6726
+                Buffers: shared hit=338
+          ->  Hash  (cost=295.32..295.32 rows=200 width=64) (actual time=10.723..10.725 rows=29 loops=1)
+                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                Buffers: shared hit=109
+                ->  Subquery Scan on ca  (cost=290.82..295.32 rows=200 width=64) (actual time=10.704..10.717 rows=29 loops=1)
+                      Buffers: shared hit=109
+                      ->  HashAggregate  (cost=290.82..293.32 rows=200 width=64) (actual time=10.702..10.712 rows=29 loops=1)
+                            Group Key: rated.cuisine
+                            Batches: 1  Memory Usage: 40kB
+                            Buffers: shared hit=109
+                            ->  CTE Scan on rated  (cost=0.00..232.66 rows=11633 width=36) (actual time=0.000..9.424 rows=8152 loops=1)
+                                  Buffers: shared hit=109
+  ->  CTE Scan on gems g  (cost=0.00..5587.91 rows=144 width=112) (actual time=15.726..77.694 rows=91 loops=1)
+        Filter: ((SubPlan 3) < 3)
+        Rows Removed by Filter: 941
+        Buffers: shared hit=447
+        SubPlan 3
+          ->  Aggregate  (cost=12.93..12.94 rows=1 width=8) (actual time=0.062..0.062 rows=1 loops=1032)
+                ->  CTE Scan on gems g2  (cost=0.00..12.93 rows=1 width=0) (actual time=0.009..0.060 rows=18 loops=1032)
+                      Filter: ((cuisine = g.cuisine) AND ((avg_stars > g.avg_stars) OR ((avg_stars = g.avg_stars) AND (n_reviews > g.n_reviews))))
+                      Rows Removed by Filter: 1014
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.570 ms
+Execution Time: 77.986 ms

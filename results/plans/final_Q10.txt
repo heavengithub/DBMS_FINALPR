@@ -1,0 +1,83 @@
+Append  (cost=12299.09..30853.87 rows=5 width=40) (actual time=66.657..168.926 rows=5 loops=1)
+  Buffers: shared hit=99396
+  ->  Aggregate  (cost=12299.09..12299.10 rows=1 width=40) (actual time=66.656..66.661 rows=1 loops=1)
+        Buffers: shared hit=13087
+        ->  Hash Left Join  (cost=11914.86..12286.95 rows=4856 width=0) (actual time=66.653..66.657 rows=0 loops=1)
+              Hash Cond: ((b.business_id)::text = (a.business_id)::text)
+              Filter: ((s.business_id IS NULL) OR (s.n_reviews <> COALESCE(a.n, '0'::bigint)) OR (s.sum_stars <> COALESCE(a.sm, '0'::bigint)))
+              Rows Removed by Filter: 4856
+              Buffers: shared hit=13087
+              ->  Merge Left Join  (cost=0.56..359.88 rows=4856 width=54) (actual time=0.012..3.085 rows=4856 loops=1)
+                    Merge Cond: ((b.business_id)::text = (s.business_id)::text)
+                    Buffers: shared hit=4829
+                    ->  Index Only Scan using business_pkey on business b  (cost=0.28..116.02 rows=4856 width=23) (actual time=0.004..0.436 rows=4856 loops=1)
+                          Heap Fetches: 16
+                          Buffers: shared hit=38
+                    ->  Index Scan using business_review_stats_pkey on business_review_stats s  (cost=0.28..171.02 rows=4856 width=31) (actual time=0.004..1.374 rows=4856 loops=1)
+                          Buffers: shared hit=4791
+              ->  Hash  (cost=11863.50..11863.50 rows=4064 width=39) (actual time=62.751..62.753 rows=4787 loops=1)
+                    Buckets: 8192 (originally 4096)  Batches: 1 (originally 1)  Memory Usage: 396kB
+                    Buffers: shared hit=8258
+                    ->  Subquery Scan on a  (cost=11782.22..11863.50 rows=4064 width=39) (actual time=61.116..62.106 rows=4787 loops=1)
+                          Buffers: shared hit=8258
+                          ->  HashAggregate  (cost=11782.22..11822.86 rows=4064 width=39) (actual time=61.115..61.707 rows=4787 loops=1)
+                                Group Key: review.business_id
+                                Batches: 1  Memory Usage: 1233kB
+                                Buffers: shared hit=8258
+                                ->  Seq Scan on review  (cost=0.00..10271.84 rows=201384 width=25) (actual time=0.003..15.338 rows=201384 loops=1)
+                                      Buffers: shared hit=8258
+  ->  Aggregate  (cost=14542.40..14542.41 rows=1 width=40) (actual time=78.874..78.876 rows=1 loops=1)
+        Buffers: shared hit=70905
+        ->  Merge Anti Join  (cost=0.84..14542.09 rows=123 width=0) (actual time=78.868..78.869 rows=0 loops=1)
+              Merge Cond: ((r.review_id)::text = (e.review_id)::text)
+              Buffers: shared hit=70905
+              ->  Index Only Scan using review_pkey on review r  (cost=0.42..5119.98 rows=201384 width=23) (actual time=0.017..21.744 rows=201384 loops=1)
+                    Heap Fetches: 6517
+                    Buffers: shared hit=7779
+              ->  Index Only Scan using review_embedding_pkey on review_embedding e  (cost=0.42..6402.93 rows=201261 width=23) (actual time=0.013..24.476 rows=201384 loops=1)
+                    Heap Fetches: 4
+                    Buffers: shared hit=63126
+  ->  Aggregate  (cost=1042.72..1042.73 rows=1 width=40) (actual time=6.903..6.906 rows=1 loops=1)
+        Buffers: shared hit=310
+        ->  Hash Anti Join  (cost=899.20..1041.86 rows=346 width=0) (actual time=5.237..6.878 rows=346 loops=1)
+              Hash Cond: ((b_1.business_id)::text = (h.business_id)::text)
+              Buffers: shared hit=310
+              ->  Index Only Scan using business_pkey on business b_1  (cost=0.28..116.02 rows=4856 width=23) (actual time=0.015..0.459 rows=4856 loops=1)
+                    Heap Fetches: 16
+                    Buffers: shared hit=38
+              ->  Hash  (cost=550.63..550.63 rows=27863 width=23) (actual time=5.165..5.166 rows=27863 loops=1)
+                    Buckets: 32768  Batches: 1  Memory Usage: 1753kB
+                    Buffers: shared hit=272
+                    ->  Seq Scan on business_hours h  (cost=0.00..550.63 rows=27863 width=23) (actual time=0.012..2.014 rows=27863 loops=1)
+                          Buffers: shared hit=272
+  ->  Aggregate  (cost=2466.03..2466.04 rows=1 width=40) (actual time=13.209..13.211 rows=1 loops=1)
+        Buffers: shared hit=14758
+        ->  Nested Loop Anti Join  (cost=0.70..2464.05 rows=792 width=0) (actual time=0.174..13.195 rows=69 loops=1)
+              Buffers: shared hit=14758
+              ->  Index Only Scan using business_pkey on business b_2  (cost=0.28..116.02 rows=4856 width=23) (actual time=0.011..0.507 rows=4856 loops=1)
+                    Heap Fetches: 16
+                    Buffers: shared hit=38
+              ->  Index Only Scan using review_business_date_idx on review r_1  (cost=0.42..1.71 rows=50 width=23) (actual time=0.002..0.002 rows=1 loops=4856)
+                    Index Cond: (business_id = (b_2.business_id)::text)
+                    Heap Fetches: 151
+                    Buffers: shared hit=14720
+  ->  Aggregate  (cost=503.55..503.56 rows=1 width=40) (actual time=3.251..3.254 rows=1 loops=1)
+        Buffers: shared hit=336
+        ->  Hash Join  (cost=153.40..500.71 rows=1139 width=0) (actual time=3.248..3.250 rows=0 loops=1)
+              Hash Cond: ((b_3.business_id)::text = (s_1.business_id)::text)
+              Join Filter: (abs((b_3.yelp_stars - s_1.avg_stars)) > '1'::numeric)
+              Rows Removed by Join Filter: 3416
+              Buffers: shared hit=336
+              ->  Seq Scan on business b_3  (cost=0.00..334.56 rows=4856 width=28) (actual time=0.008..0.428 rows=4856 loops=1)
+                    Buffers: shared hit=286
+              ->  Hash  (cost=110.70..110.70 rows=3416 width=29) (actual time=1.015..1.016 rows=3416 loops=1)
+                    Buckets: 4096  Batches: 1  Memory Usage: 239kB
+                    Buffers: shared hit=50
+                    ->  Seq Scan on business_review_stats s_1  (cost=0.00..110.70 rows=3416 width=29) (actual time=0.008..0.531 rows=3416 loops=1)
+                          Filter: (n_reviews >= 10)
+                          Rows Removed by Filter: 1440
+                          Buffers: shared hit=50
+Planning:
+  Buffers: shared hit=66
+Planning Time: 0.643 ms
+Execution Time: 169.055 ms

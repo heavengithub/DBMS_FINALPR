@@ -1,0 +1,10 @@
+Limit  (cost=47189.17..47189.19 rows=10 width=31) (actual time=125.421..125.424 rows=10 loops=1)
+  Buffers: shared hit=40320
+  ->  Sort  (cost=47189.17..47692.63 rows=201385 width=31) (actual time=125.419..125.421 rows=10 loops=1)
+        Sort Key: ((embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146,-0.00371368 ...[vector literal truncated]
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=40320
+        ->  Seq Scan on review_embedding  (cost=0.00..42837.31 rows=201385 width=31) (actual time=0.006..103.790 rows=201384 loops=1)
+              Buffers: shared hit=40320
+Planning Time: 0.069 ms
+Execution Time: 125.443 ms

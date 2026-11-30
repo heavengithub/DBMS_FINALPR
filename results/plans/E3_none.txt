@@ -1,0 +1,8 @@
+Aggregate  (cost=407.40..407.41 rows=1 width=8) (actual time=0.916..0.917 rows=1 loops=1)
+  Buffers: shared hit=286
+  ->  Seq Scan on business  (cost=0.00..407.40 rows=1 width=0) (actual time=0.020..0.912 rows=32 loops=1)
+        Filter: (((attributes ->> 'WiFi'::text) = 'free'::text) AND ((attributes ->> 'OutdoorSeating'::text) = 'true'::text) AND ((attributes ->> 'GoodForKids'::text) = 'true'::text))
+        Rows Removed by Filter: 4824
+        Buffers: shared hit=286
+Planning Time: 0.040 ms
+Execution Time: 0.930 ms

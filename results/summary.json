@@ -1,0 +1,627 @@
+{
+ "env": {
+  "server_version": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+  "shared_buffers": "1GB",
+  "work_mem": "32MB",
+  "maintenance_work_mem": "1GB",
+  "random_page_cost": "1.1",
+  "max_parallel_workers_per_gather": "0",
+  "pgvector": "0.8.0",
+  "cpu": "x86_64",
+  "cpus": 2,
+  "rows": {
+   "business": 4856,
+   "business_category": 14930,
+   "business_hours": 27863,
+   "yelp_user": 41195,
+   "review": 201384,
+   "review_embedding": 201384
+  },
+  "sizes_mb": {
+   "business": 2.6,
+   "review": 84.3,
+   "review_embedding": 717.2,
+   "yelp_user": 6.0
+  },
+  "embedder": "lsa-tfidf-svd-384"
+ },
+ "baseline": [
+  {
+   "query": "Q01",
+   "title": "Structured search (category + open now + price + rating)",
+   "median_ms": 2.804,
+   "p95_ms": 2.882,
+   "path": "Sort | Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [business_hours_pkey]",
+   "shared_hit": 1251
+  },
+  {
+   "query": "Q02",
+   "title": "Filter on JSON attributes",
+   "median_ms": 1.403,
+   "p95_ms": 1.539,
+   "path": "Sort | Seq Scan | Index Scan [business_review_stats_pkey]",
+   "shared_hit": 361
+  },
+  {
+   "query": "Q03",
+   "title": "Semantic search over reviews",
+   "median_ms": 138.995,
+   "p95_ms": 150.034,
+   "path": "Sort | Seq Scan | CTE Scan | Index Scan [review_pkey] | Index Scan [business_pkey]",
+   "shared_hit": 49720
+  },
+  {
+   "query": "Q04",
+   "title": "Hybrid search (filter first, then exact distance)",
+   "median_ms": 86.029,
+   "p95_ms": 91.415,
+   "path": "Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Sort | CTE Scan | Index Scan [review_embedding_pkey]",
+   "shared_hit": 37216
+  },
+  {
+   "query": "Q05",
+   "title": "Restaurant page: latest reviews",
+   "median_ms": 30.647,
+   "p95_ms": 33.925,
+   "path": "Sort | Seq Scan | Index Scan [yelp_user_pkey]",
+   "shared_hit": 12676
+  },
+  {
+   "query": "Q06",
+   "title": "Category analytics (GROUP BY / HAVING)",
+   "median_ms": 11.082,
+   "p95_ms": 11.511,
+   "path": "Sort | Seq Scan",
+   "shared_hit": 447
+  },
+  {
+   "query": "Q07",
+   "title": "Hidden gems (CTEs + correlated subquery)",
+   "median_ms": 82.91,
+   "p95_ms": 111.874,
+   "path": "Sort | Seq Scan | CTE Scan | Subquery Scan",
+   "shared_hit": 447
+  },
+  {
+   "query": "Q08",
+   "title": "Declining restaurants (CASE + HAVING)",
+   "median_ms": 134.419,
+   "p95_ms": 153.343,
+   "path": "Sort | Seq Scan | Index Scan [business_pkey]",
+   "shared_hit": 15832
+  },
+  {
+   "query": "Q09",
+   "title": "Similar restaurants (vector centroids)",
+   "median_ms": 5.842,
+   "p95_ms": 6.755,
+   "path": "Sort | Index Scan [mv_business_embedding_pk] | Seq Scan",
+   "shared_hit": 1249
+  },
+  {
+   "query": "Q10",
+   "title": "Data-quality / consistency checks",
+   "median_ms": 262.668,
+   "p95_ms": 298.023,
+   "path": "Index Only Scan [business_pkey] | Index Scan [business_review_stats_pkey] | Subquery Scan | Seq Scan | Index Only Scan [review_pkey] | Index Only Scan [review_embedding_pkey]",
+   "shared_hit": 108479
+  }
+ ],
+ "E1": [
+  {
+   "config": "baseline (PK only)",
+   "restaurant": "top (1193 reviews)",
+   "median_ms": 29.864,
+   "p95_ms": 31.339,
+   "path": "Sort | Seq Scan | Index Scan [yelp_user_pkey]",
+   "shared_hit": 12676,
+   "build_s": 0,
+   "index_mb": 0.0
+  },
+  {
+   "config": "baseline (PK only)",
+   "restaurant": "p90 (96 reviews)",
+   "median_ms": 24.325,
+   "p95_ms": 25.656,
+   "path": "Sort | Seq Scan | Index Scan [yelp_user_pkey]",
+   "shared_hit": 8288,
+   "build_s": 0,
+   "index_mb": 0.0
+  },
+  {
+   "config": "baseline (PK only)",
+   "restaurant": "median (20 reviews)",
+   "median_ms": 24.147,
+   "p95_ms": 38.579,
+   "path": "Sort | Seq Scan | Index Scan [yelp_user_pkey]",
+   "shared_hit": 7984,
+   "build_s": 0,
+   "index_mb": 0.0
+  },
+  {
+   "config": "Hash (business_id)",
+   "restaurant": "top (1193 reviews)",
+   "median_ms": 5.254,
+   "p95_ms": 6.1,
+   "path": "Sort | Bitmap Heap Scan | Bitmap Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 5886,
+   "build_s": 0.21,
+   "index_mb": 7.41
+  },
+  {
+   "config": "Hash (business_id)",
+   "restaurant": "p90 (96 reviews)",
+   "median_ms": 0.477,
+   "p95_ms": 0.615,
+   "path": "Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 480,
+   "build_s": 0.21,
+   "index_mb": 7.41
+  },
+  {
+   "config": "Hash (business_id)",
+   "restaurant": "median (20 reviews)",
+   "median_ms": 0.176,
+   "p95_ms": 0.306,
+   "path": "Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 101,
+   "build_s": 0.21,
+   "index_mb": 7.41
+  },
+  {
+   "config": "B-tree (business_id)",
+   "restaurant": "top (1193 reviews)",
+   "median_ms": 4.933,
+   "p95_ms": 6.04,
+   "path": "Sort | Bitmap Heap Scan | Bitmap Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 5885,
+   "build_s": 0.16,
+   "index_mb": 1.53
+  },
+  {
+   "config": "B-tree (business_id)",
+   "restaurant": "p90 (96 reviews)",
+   "median_ms": 0.536,
+   "p95_ms": 0.592,
+   "path": "Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 482,
+   "build_s": 0.16,
+   "index_mb": 1.53
+  },
+  {
+   "config": "B-tree (business_id)",
+   "restaurant": "median (20 reviews)",
+   "median_ms": 0.195,
+   "p95_ms": 0.261,
+   "path": "Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 103,
+   "build_s": 0.16,
+   "index_mb": 1.53
+  },
+  {
+   "config": "B-tree (business_id, review_date DESC)",
+   "restaurant": "top (1193 reviews)",
+   "median_ms": 0.134,
+   "p95_ms": 0.28,
+   "path": "Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 53,
+   "build_s": 0.19,
+   "index_mb": 9.58
+  },
+  {
+   "config": "B-tree (business_id, review_date DESC)",
+   "restaurant": "p90 (96 reviews)",
+   "median_ms": 0.138,
+   "p95_ms": 0.189,
+   "path": "Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 53,
+   "build_s": 0.19,
+   "index_mb": 9.58
+  },
+  {
+   "config": "B-tree (business_id, review_date DESC)",
+   "restaurant": "median (20 reviews)",
+   "median_ms": 0.166,
+   "p95_ms": 0.283,
+   "path": "Index Scan [e1_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 53,
+   "build_s": 0.19,
+   "index_mb": 9.58
+  }
+ ],
+ "E2_selectivity": {
+  "italian": 296,
+  "open_cheap_4star": 1365,
+  "business": 4856
+ },
+ "E2": [
+  {
+   "config": "baseline (PKs only)",
+   "median_ms": 2.072,
+   "p95_ms": 2.451,
+   "path": "Sort | Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [business_hours_pkey]",
+   "shared_hit": 1251
+  },
+  {
+   "config": "+ business_category(category_id, business_id)",
+   "median_ms": 1.63,
+   "p95_ms": 1.926,
+   "path": "Sort | Seq Scan | Index Only Scan [e2_bc] | Index Scan [business_pkey] | Index Scan [business_hours_pkey]",
+   "shared_hit": 1141
+  },
+  {
+   "config": "+ business(price_range, yelp_stars)",
+   "median_ms": 1.847,
+   "p95_ms": 2.164,
+   "path": "Sort | Seq Scan | Index Only Scan [e2_bc] | Index Scan [business_pkey] | Index Scan [business_hours_pkey]",
+   "shared_hit": 1141
+  }
+ ],
+ "E3": [
+  {
+   "table_rows": 4856,
+   "matching_rows": 32,
+   "config": "no index (seq scan)",
+   "median_ms": 0.939,
+   "p95_ms": 1.368,
+   "path": "Seq Scan",
+   "shared_hit": 286,
+   "build_s": 0,
+   "index_mb": 0
+  },
+  {
+   "table_rows": 4856,
+   "matching_rows": 32,
+   "config": "B+-tree on the 3 JSON values",
+   "median_ms": 0.089,
+   "p95_ms": 0.118,
+   "path": "Index Scan [e3_idx]",
+   "shared_hit": 31,
+   "build_s": 0.01,
+   "index_mb": 0.05
+  },
+  {
+   "table_rows": 97120,
+   "matching_rows": 640,
+   "config": "no index (seq scan)",
+   "median_ms": 13.491,
+   "p95_ms": 15.122,
+   "path": "Seq Scan",
+   "shared_hit": 4352,
+   "build_s": 0,
+   "index_mb": 0
+  },
+  {
+   "table_rows": 97120,
+   "matching_rows": 640,
+   "config": "B+-tree on the 3 JSON values",
+   "median_ms": 0.367,
+   "p95_ms": 0.663,
+   "path": "Index Scan [e3_idx]",
+   "shared_hit": 602,
+   "build_s": 0.14,
+   "index_mb": 0.68
+  }
+ ],
+ "E4": [
+  {
+   "config": "exact (seq scan)",
+   "k": 10,
+   "recall": 1.0,
+   "min_rows_returned": 10,
+   "median_ms": 128.317,
+   "path": "Sort | Seq Scan",
+   "build_s": 0.0,
+   "index_mb": 0.0
+  },
+  {
+   "config": "exact (seq scan)",
+   "k": 100,
+   "recall": 1.0,
+   "min_rows_returned": 100,
+   "median_ms": 129.227,
+   "path": "Sort | Seq Scan",
+   "build_s": 0.0,
+   "index_mb": 0.0
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=10",
+   "k": 10,
+   "recall": 0.7133,
+   "min_rows_returned": 10,
+   "median_ms": 0.395,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=10",
+   "k": 100,
+   "recall": 0.0937,
+   "min_rows_returned": 10,
+   "median_ms": 0.345,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=20",
+   "k": 10,
+   "recall": 0.88,
+   "min_rows_returned": 10,
+   "median_ms": 0.585,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=20",
+   "k": 100,
+   "recall": 0.1943,
+   "min_rows_returned": 20,
+   "median_ms": 0.618,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=40",
+   "k": 10,
+   "recall": 0.9433,
+   "min_rows_returned": 10,
+   "median_ms": 1.55,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=40",
+   "k": 100,
+   "recall": 0.3957,
+   "min_rows_returned": 40,
+   "median_ms": 0.951,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=100",
+   "k": 10,
+   "recall": 0.9567,
+   "min_rows_returned": 10,
+   "median_ms": 1.678,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=100",
+   "k": 100,
+   "recall": 0.9357,
+   "min_rows_returned": 100,
+   "median_ms": 1.525,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=200",
+   "k": 10,
+   "recall": 0.99,
+   "min_rows_returned": 10,
+   "median_ms": 2.818,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  },
+  {
+   "config": "HNSW m=16 efc=64 ef_search=200",
+   "k": 100,
+   "recall": 0.9773,
+   "min_rows_returned": 100,
+   "median_ms": 2.97,
+   "path": "Index Scan [e4_hnsw]",
+   "build_s": 61.66,
+   "index_mb": 392.3
+  }
+ ],
+ "E4_n_vectors": 201384,
+ "E5": [
+  {
+   "filter": "broad",
+   "candidate_reviews": 159655,
+   "selectivity_pct": 79.28,
+   "strategy": "HNSW index first, then filter (ef_search=40, default)",
+   "recall@20": 0.93,
+   "avg_rows_returned": 20,
+   "median_ms": 2.04,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "broad",
+   "candidate_reviews": 159655,
+   "selectivity_pct": 79.28,
+   "strategy": "HNSW index first, then filter (ef_search=200)",
+   "recall@20": 0.99,
+   "avg_rows_returned": 20,
+   "median_ms": 4.9,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "broad",
+   "candidate_reviews": 159655,
+   "selectivity_pct": 79.28,
+   "strategy": "filter first, exact distance (Q4)",
+   "recall@20": 1.0,
+   "avg_rows_returned": 20,
+   "median_ms": 948.44,
+   "path": "Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]"
+  },
+  {
+   "filter": "medium",
+   "candidate_reviews": 10179,
+   "selectivity_pct": 5.05,
+   "strategy": "HNSW index first, then filter (ef_search=40, default)",
+   "recall@20": 0.107,
+   "avg_rows_returned": 2.1,
+   "median_ms": 2.61,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "medium",
+   "candidate_reviews": 10179,
+   "selectivity_pct": 5.05,
+   "strategy": "HNSW index first, then filter (ef_search=200)",
+   "recall@20": 0.463,
+   "avg_rows_returned": 9.3,
+   "median_ms": 7.53,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "medium",
+   "candidate_reviews": 10179,
+   "selectivity_pct": 5.05,
+   "strategy": "filter first, exact distance (Q4)",
+   "recall@20": 1.0,
+   "avg_rows_returned": 20,
+   "median_ms": 58.44,
+   "path": "Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]"
+  },
+  {
+   "filter": "narrow",
+   "candidate_reviews": 1058,
+   "selectivity_pct": 0.53,
+   "strategy": "HNSW index first, then filter (ef_search=40, default)",
+   "recall@20": 0.013,
+   "avg_rows_returned": 0.3,
+   "median_ms": 2.15,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "narrow",
+   "candidate_reviews": 1058,
+   "selectivity_pct": 0.53,
+   "strategy": "HNSW index first, then filter (ef_search=200)",
+   "recall@20": 0.08,
+   "avg_rows_returned": 1.6,
+   "median_ms": 5.64,
+   "path": "Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]"
+  },
+  {
+   "filter": "narrow",
+   "candidate_reviews": 1058,
+   "selectivity_pct": 0.53,
+   "strategy": "filter first, exact distance (Q4)",
+   "recall@20": 1.0,
+   "avg_rows_returned": 20,
+   "median_ms": 5.41,
+   "path": "Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]"
+  }
+ ],
+ "E6": [
+  {
+   "config": "PK/FK only",
+   "reviews_inserted": 3000,
+   "seconds": 0.36,
+   "reviews_per_s": 8253.2,
+   "ms_per_review": 0.121
+  },
+  {
+   "config": "+ final B-trees",
+   "reviews_inserted": 3000,
+   "seconds": 0.37,
+   "reviews_per_s": 8123.8,
+   "ms_per_review": 0.123
+  },
+  {
+   "config": "+ final B-trees + HNSW",
+   "reviews_inserted": 3000,
+   "seconds": 5.63,
+   "reviews_per_s": 532.9,
+   "ms_per_review": 1.877
+  }
+ ],
+ "final": [
+  {
+   "query": "Q01",
+   "title": "Structured search (category + open now + price + rating)",
+   "median_ms": 1.99,
+   "p95_ms": 2.541,
+   "path": "Sort | Seq Scan | Index Only Scan [business_category_cat_idx] | Index Scan [business_pkey] | Index Scan [business_hours_pkey]",
+   "shared_hit": 1141
+  },
+  {
+   "query": "Q02",
+   "title": "Filter on JSON attributes",
+   "median_ms": 0.418,
+   "p95_ms": 0.478,
+   "path": "Sort | Index Scan [business_attr_idx] | Index Scan [business_review_stats_pkey]",
+   "shared_hit": 106
+  },
+  {
+   "query": "Q03",
+   "title": "Semantic search over reviews",
+   "median_ms": 11.875,
+   "p95_ms": 15.544,
+   "path": "Index Scan [review_embedding_hnsw] | Sort | CTE Scan | Index Scan [review_pkey] | Index Scan [business_pkey] | Index Scan [review_business_date_idx]",
+   "shared_hit": 8074
+  },
+  {
+   "query": "Q04",
+   "title": "Hybrid search (filter first, then exact distance)",
+   "median_ms": 52.887,
+   "p95_ms": 57.006,
+   "path": "Seq Scan | Index Only Scan [business_category_cat_idx] | Index Scan [business_pkey] | Index Scan [review_business_date_idx] | Sort | CTE Scan | Index Scan [review_embedding_pkey]",
+   "shared_hit": 36779
+  },
+  {
+   "query": "Q05",
+   "title": "Restaurant page: latest reviews",
+   "median_ms": 0.22,
+   "p95_ms": 0.304,
+   "path": "Index Scan [review_business_date_idx] | Index Scan [yelp_user_pkey]",
+   "shared_hit": 53
+  },
+  {
+   "query": "Q06",
+   "title": "Category analytics (GROUP BY / HAVING)",
+   "median_ms": 12.267,
+   "p95_ms": 12.807,
+   "path": "Sort | Seq Scan",
+   "shared_hit": 447
+  },
+  {
+   "query": "Q07",
+   "title": "Hidden gems (CTEs + correlated subquery)",
+   "median_ms": 78.858,
+   "p95_ms": 97.483,
+   "path": "Sort | Seq Scan | CTE Scan | Subquery Scan",
+   "shared_hit": 447
+  },
+  {
+   "query": "Q08",
+   "title": "Declining restaurants (CASE + HAVING)",
+   "median_ms": 115.91,
+   "p95_ms": 146.563,
+   "path": "Sort | Index Only Scan [review_business_date_idx] | Seq Scan | Index Scan [business_pkey]",
+   "shared_hit": 15995
+  },
+  {
+   "query": "Q09",
+   "title": "Similar restaurants (vector centroids)",
+   "median_ms": 6.937,
+   "p95_ms": 7.488,
+   "path": "Sort | Index Scan [mv_business_embedding_pk] | Seq Scan",
+   "shared_hit": 1249
+  },
+  {
+   "query": "Q10",
+   "title": "Data-quality / consistency checks",
+   "median_ms": 164.018,
+   "p95_ms": 196.318,
+   "path": "Index Only Scan [business_pkey] | Index Scan [business_review_stats_pkey] | Subquery Scan | Seq Scan | Index Only Scan [review_pkey] | Index Only Scan [review_embedding_pkey] | Index Only Scan [review_business_date_idx]",
+   "shared_hit": 99396
+  }
+ ],
+ "runtime_s": 363
+}

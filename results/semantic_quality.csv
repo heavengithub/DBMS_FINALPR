@@ -1,0 +1,9 @@
+query,trait,precision_at_10,base_rate
+"anniversary dinner, romantic and intimate",romantic,1.0,0.12
+"bring the kids, family friendly",kid_friendly,1.0,0.25
+eat outside on a patio,outdoor,1.0,0.31
+plant based vegan menu,vegan,1.0,0.18
+food after midnight,late_night,0.2,0.08
+work on my laptop with wifi,work_friendly,1.0,0.13
+really spicy dishes,spicy,1.0,0.17
+cheap and big portions,budget,1.0,0.25

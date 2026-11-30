@@ -1,0 +1,22 @@
+Limit  (cost=76.93..76.98 rows=20 width=83) (actual time=0.161..0.165 rows=20 loops=1)
+  Buffers: shared hit=106
+  ->  Sort  (cost=76.93..76.98 rows=21 width=83) (actual time=0.161..0.162 rows=20 loops=1)
+        Sort Key: s.avg_stars DESC, s.n_reviews DESC
+        Sort Method: quicksort  Memory: 27kB
+        Buffers: shared hit=106
+        ->  Nested Loop  (cost=0.56..76.47 rows=21 width=83) (actual time=0.022..0.140 rows=22 loops=1)
+              Buffers: shared hit=106
+              ->  Index Scan using business_attr_idx on business b  (cost=0.28..26.26 rows=24 width=358) (actual time=0.015..0.047 rows=25 loops=1)
+                    Index Cond: (((attributes ->> 'WiFi'::text) = 'free'::text) AND ((attributes ->> 'OutdoorSeating'::text) = 'true'::text) AND ((attributes ->> 'GoodForKids'::text) = 'true'::text))
+                    Filter: (price_range <= '2'::smallint)
+                    Rows Removed by Filter: 7
+                    Buffers: shared hit=31
+              ->  Index Scan using business_review_stats_pkey on business_review_stats s  (cost=0.28..2.09 rows=1 width=33) (actual time=0.003..0.003 rows=1 loops=25)
+                    Index Cond: ((business_id)::text = (b.business_id)::text)
+                    Filter: (n_reviews >= 5)
+                    Rows Removed by Filter: 0
+                    Buffers: shared hit=75
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.278 ms
+Execution Time: 0.188 ms

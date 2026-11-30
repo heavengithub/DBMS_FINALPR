@@ -1,0 +1,4 @@
+config,reviews_inserted,seconds,reviews_per_s,ms_per_review
+PK/FK only,3000,0.36,8253.2,0.121
++ final B-trees,3000,0.37,8123.8,0.123
++ final B-trees + HNSW,3000,5.63,532.9,1.877

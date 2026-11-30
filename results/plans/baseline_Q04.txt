@@ -1,0 +1,71 @@
+Limit  (cost=20923.27..20946.12 rows=10 width=118) (actual time=88.660..88.775 rows=10 loops=1)
+  Buffers: shared hit=37216
+  CTE candidates
+    ->  Hash Join  (cost=416.71..11143.65 rows=5385 width=230) (actual time=1.185..53.376 rows=7002 loops=1)
+          Hash Cond: ((r.business_id)::text = (b_1.business_id)::text)
+          Buffers: shared hit=8908
+          ->  Seq Scan on review r  (cost=0.00..9917.84 rows=201384 width=230) (actual time=0.003..15.637 rows=201384 loops=1)
+                Buffers: shared hit=7904
+          ->  Hash  (cost=415.08..415.08 rows=130 width=46) (actual time=1.172..1.176 rows=179 loops=1)
+                Buckets: 1024  Batches: 1  Memory Usage: 22kB
+                Buffers: shared hit=1004
+                ->  Nested Loop  (cost=0.57..415.08 rows=130 width=46) (actual time=0.037..1.139 rows=179 loops=1)
+                      Buffers: shared hit=1004
+                      ->  Nested Loop  (cost=0.29..250.09 rows=498 width=23) (actual time=0.022..0.495 rows=296 loops=1)
+                            Buffers: shared hit=116
+                            ->  Seq Scan on category c  (cost=0.00..1.38 rows=1 width=4) (actual time=0.003..0.005 rows=1 loops=1)
+                                  Filter: (name = 'Italian'::text)
+                                  Rows Removed by Filter: 29
+                                  Buffers: shared hit=1
+                            ->  Index Only Scan using business_category_pkey on business_category bc  (cost=0.29..243.74 rows=498 width=27) (actual time=0.018..0.464 rows=296 loops=1)
+                                  Index Cond: (category_id = c.category_id)
+                                  Heap Fetches: 0
+                                  Buffers: shared hit=115
+                      ->  Index Scan using business_pkey on business b_1  (cost=0.28..0.33 rows=1 width=23) (actual time=0.002..0.002 rows=1 loops=296)
+                            Index Cond: ((business_id)::text = (bc.business_id)::text)
+                            Filter: (is_open AND (price_range <= '4'::smallint) AND ((yelp_stars)::double precision >= '3.5'::double precision))
+                            Rows Removed by Filter: 0
+                            Buffers: shared hit=888
+  CTE hits
+    ->  Limit  (cost=9607.41..9607.66 rows=100 width=102) (actual time=88.311..88.333 rows=100 loops=1)
+          Buffers: shared hit=36916
+          ->  Sort  (cost=9607.41..9620.87 rows=5385 width=102) (actual time=88.310..88.324 rows=100 loops=1)
+                Sort Key: ((e.embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146,- ...[vector literal truncated]
+                Sort Method: top-N heapsort  Memory: 80kB
+                Buffers: shared hit=36916
+                ->  Nested Loop  (cost=0.42..9401.60 rows=5385 width=102) (actual time=1.197..86.958 rows=7002 loops=1)
+                      Buffers: shared hit=36916
+                      ->  CTE Scan on candidates cd  (cost=0.00..107.70 rows=5385 width=156) (actual time=1.187..56.044 rows=7002 loops=1)
+                            Buffers: shared hit=8908
+                      ->  Index Scan using review_embedding_pkey on review_embedding e  (cost=0.42..1.72 rows=1 width=1567) (actual time=0.004..0.004 rows=1 loops=7002)
+                            Index Cond: ((review_id)::text = (cd.review_id)::text)
+                            Buffers: shared hit=28008
+  ->  Result  (cost=171.96..400.46 rows=100 width=118) (actual time=88.658..88.765 rows=10 loops=1)
+        Buffers: shared hit=37216
+        ->  Sort  (cost=171.96..172.21 rows=100 width=86) (actual time=88.627..88.628 rows=10 loops=1)
+              Sort Key: (round((sum(('1'::double precision - h.dist)))::numeric, 3)) DESC
+              Sort Method: quicksort  Memory: 27kB
+              Buffers: shared hit=37216
+              ->  HashAggregate  (cost=168.30..169.80 rows=100 width=86) (actual time=88.600..88.614 rows=20 loops=1)
+                    Group Key: b.business_id
+                    Batches: 1  Memory Usage: 24kB
+                    Buffers: shared hit=37216
+                    ->  Nested Loop  (cost=0.28..167.30 rows=100 width=54) (actual time=88.329..88.554 rows=100 loops=1)
+                          Buffers: shared hit=37216
+                          ->  CTE Scan on hits h  (cost=0.00..2.00 rows=100 width=70) (actual time=88.313..88.360 rows=100 loops=1)
+                                Buffers: shared hit=36916
+                          ->  Index Scan using business_pkey on business b  (cost=0.28..1.65 rows=1 width=46) (actual time=0.001..0.001 rows=1 loops=100)
+                                Index Cond: ((business_id)::text = (h.business_id)::text)
+                                Buffers: shared hit=300
+        SubPlan 3
+          ->  Limit  (cost=2.26..2.27 rows=1 width=40) (actual time=0.013..0.013 rows=1 loops=10)
+                ->  Sort  (cost=2.26..2.27 rows=1 width=40) (actual time=0.012..0.012 rows=1 loops=10)
+                      Sort Key: h2.dist
+                      Sort Method: top-N heapsort  Memory: 25kB
+                      ->  CTE Scan on hits h2  (cost=0.00..2.25 rows=1 width=40) (actual time=0.002..0.010 rows=8 loops=10)
+                            Filter: ((business_id)::text = (b.business_id)::text)
+                            Rows Removed by Filter: 92
+Planning:
+  Buffers: shared hit=31
+Planning Time: 0.616 ms
+Execution Time: 89.009 ms

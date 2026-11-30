@@ -1,0 +1,10 @@
+filter,candidate_reviews,selectivity_pct,strategy,recall@20,avg_rows_returned,median_ms,path
+broad,159655,79.28,"HNSW index first, then filter (ef_search=40, default)",0.93,20,2.04,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+broad,159655,79.28,"HNSW index first, then filter (ef_search=200)",0.99,20,4.9,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+broad,159655,79.28,"filter first, exact distance (Q4)",1.0,20,948.44,Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]
+medium,10179,5.05,"HNSW index first, then filter (ef_search=40, default)",0.107,2.1,2.61,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+medium,10179,5.05,"HNSW index first, then filter (ef_search=200)",0.463,9.3,7.53,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+medium,10179,5.05,"filter first, exact distance (Q4)",1.0,20,58.44,Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]
+narrow,1058,0.53,"HNSW index first, then filter (ef_search=40, default)",0.013,0.3,2.15,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+narrow,1058,0.53,"HNSW index first, then filter (ef_search=200)",0.08,1.6,5.64,Index Scan [e5_hnsw] | Index Scan [review_pkey] | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [category_pkey]
+narrow,1058,0.53,"filter first, exact distance (Q4)",1.0,20,5.41,Seq Scan | Index Only Scan [e5_bc] | Index Scan [business_pkey] | Index Scan [e5_rev_biz] | Sort | CTE Scan | Index Scan [review_embedding_pkey]

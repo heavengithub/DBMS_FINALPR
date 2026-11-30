@@ -1,0 +1,51 @@
+Limit  (cost=1399.92..2025.70 rows=10 width=118) (actual time=5.716..9.419 rows=10 loops=1)
+  Buffers: shared hit=8074
+  CTE nn
+    ->  Limit  (cost=712.16..816.34 rows=200 width=31) (actual time=3.347..3.644 rows=200 loops=1)
+          Buffers: shared hit=3116
+          ->  Index Scan using review_embedding_hnsw on review_embedding e  (cost=712.16..105549.72 rows=201261 width=31) (actual time=3.347..3.621 rows=200 loops=1)
+                Order By: (embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146,-0.0 ...[vector literal truncated]
+                Buffers: shared hit=3116
+  ->  Result  (cost=583.57..13099.19 rows=200 width=118) (actual time=5.715..9.416 rows=10 loops=1)
+        Buffers: shared hit=8074
+        ->  Sort  (cost=583.57..584.07 rows=200 width=86) (actual time=5.321..5.324 rows=10 loops=1)
+              Sort Key: (round((sum(('1'::double precision - nn.dist)))::numeric, 3)) DESC
+              Sort Method: top-N heapsort  Memory: 26kB
+              Buffers: shared hit=4516
+              ->  HashAggregate  (cost=576.25..579.25 rows=200 width=86) (actual time=5.211..5.278 rows=119 loops=1)
+                    Group Key: b.business_id
+                    Batches: 1  Memory Usage: 64kB
+                    Buffers: shared hit=4516
+                    ->  Nested Loop  (cost=0.70..574.25 rows=200 width=54) (actual time=3.381..5.105 rows=200 loops=1)
+                          Buffers: shared hit=4516
+                          ->  Nested Loop  (cost=0.42..513.90 rows=200 width=31) (actual time=3.374..4.560 rows=200 loops=1)
+                                Buffers: shared hit=3916
+                                ->  CTE Scan on nn  (cost=0.00..4.00 rows=200 width=70) (actual time=3.350..3.705 rows=200 loops=1)
+                                      Buffers: shared hit=3116
+                                ->  Index Scan using review_pkey on review r  (cost=0.42..2.55 rows=1 width=46) (actual time=0.004..0.004 rows=1 loops=200)
+                                      Index Cond: ((review_id)::text = (nn.review_id)::text)
+                                      Buffers: shared hit=800
+                          ->  Index Scan using business_pkey on business b  (cost=0.28..0.30 rows=1 width=46) (actual time=0.002..0.002 rows=1 loops=200)
+                                Index Cond: ((business_id)::text = (r.business_id)::text)
+                                Buffers: shared hit=600
+        SubPlan 2
+          ->  Limit  (cost=62.56..62.56 rows=1 width=40) (actual time=0.408..0.408 rows=1 loops=10)
+                Buffers: shared hit=3558
+                ->  Sort  (cost=62.56..62.56 rows=1 width=40) (actual time=0.407..0.407 rows=1 loops=10)
+                      Sort Key: n2.dist
+                      Sort Method: top-N heapsort  Memory: 25kB
+                      Buffers: shared hit=3558
+                      ->  Hash Join  (cost=58.02..62.55 rows=1 width=40) (actual time=0.374..0.404 rows=5 loops=10)
+                            Hash Cond: ((n2.review_id)::text = (r2.review_id)::text)
+                            Buffers: shared hit=3558
+                            ->  CTE Scan on nn n2  (cost=0.00..4.00 rows=200 width=70) (actual time=0.000..0.013 rows=200 loops=10)
+                            ->  Hash  (cost=57.39..57.39 rows=50 width=207) (actual time=0.365..0.365 rows=351 loops=10)
+                                  Buckets: 1024  Batches: 1  Memory Usage: 256kB
+                                  Buffers: shared hit=3558
+                                  ->  Index Scan using review_business_date_idx on review r2  (cost=0.42..57.39 rows=50 width=207) (actual time=0.007..0.269 rows=351 loops=10)
+                                        Index Cond: ((business_id)::text = (b.business_id)::text)
+                                        Buffers: shared hit=3558
+Planning:
+  Buffers: shared hit=18
+Planning Time: 0.334 ms
+Execution Time: 9.479 ms

@@ -1,0 +1,11 @@
+query,title,median_ms,p95_ms,path,shared_hit
+Q01,Structured search (category + open now + price + rating),2.804,2.882,Sort | Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [business_hours_pkey],1251
+Q02,Filter on JSON attributes,1.403,1.539,Sort | Seq Scan | Index Scan [business_review_stats_pkey],361
+Q03,Semantic search over reviews,138.995,150.034,Sort | Seq Scan | CTE Scan | Index Scan [review_pkey] | Index Scan [business_pkey],49720
+Q04,"Hybrid search (filter first, then exact distance)",86.029,91.415,Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Sort | CTE Scan | Index Scan [review_embedding_pkey],37216
+Q05,Restaurant page: latest reviews,30.647,33.925,Sort | Seq Scan | Index Scan [yelp_user_pkey],12676
+Q06,Category analytics (GROUP BY / HAVING),11.082,11.511,Sort | Seq Scan,447
+Q07,Hidden gems (CTEs + correlated subquery),82.91,111.874,Sort | Seq Scan | CTE Scan | Subquery Scan,447
+Q08,Declining restaurants (CASE + HAVING),134.419,153.343,Sort | Seq Scan | Index Scan [business_pkey],15832
+Q09,Similar restaurants (vector centroids),5.842,6.755,Sort | Index Scan [mv_business_embedding_pk] | Seq Scan,1249
+Q10,Data-quality / consistency checks,262.668,298.023,Index Only Scan [business_pkey] | Index Scan [business_review_stats_pkey] | Subquery Scan | Seq Scan | Index Only Scan [review_pkey] | Index Only Scan [review_embedding_pkey],108479

@@ -1,0 +1,21 @@
+# PostgreSQL 16 + pgvector (>= 0.8 for iterative index scans) with the
+# settings used in our experiments.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: yelp
+      POSTGRES_PASSWORD: yelp
+      POSTGRES_DB: yelpfinder
+    ports: ["5432:5432"]
+    command: >
+      postgres -c shared_buffers=1GB -c work_mem=32MB -c maintenance_work_mem=1GB
+               -c effective_cache_size=4GB -c random_page_cost=1.1
+               -c max_parallel_maintenance_workers=2
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yelp -d yelpfinder"]
+      interval: 2s
+      retries: 30
+volumes:
+  pgdata:

@@ -1,0 +1,13 @@
+config,restaurant,median_ms,p95_ms,path,shared_hit,build_s,index_mb
+baseline (PK only),top (1193 reviews),29.864,31.339,Sort | Seq Scan | Index Scan [yelp_user_pkey],12676,0,0.0
+baseline (PK only),p90 (96 reviews),24.325,25.656,Sort | Seq Scan | Index Scan [yelp_user_pkey],8288,0,0.0
+baseline (PK only),median (20 reviews),24.147,38.579,Sort | Seq Scan | Index Scan [yelp_user_pkey],7984,0,0.0
+Hash (business_id),top (1193 reviews),5.254,6.1,Sort | Bitmap Heap Scan | Bitmap Index Scan [e1_idx] | Index Scan [yelp_user_pkey],5886,0.21,7.41
+Hash (business_id),p90 (96 reviews),0.477,0.615,Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey],480,0.21,7.41
+Hash (business_id),median (20 reviews),0.176,0.306,Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey],101,0.21,7.41
+B-tree (business_id),top (1193 reviews),4.933,6.04,Sort | Bitmap Heap Scan | Bitmap Index Scan [e1_idx] | Index Scan [yelp_user_pkey],5885,0.16,1.53
+B-tree (business_id),p90 (96 reviews),0.536,0.592,Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey],482,0.16,1.53
+B-tree (business_id),median (20 reviews),0.195,0.261,Sort | Index Scan [e1_idx] | Index Scan [yelp_user_pkey],103,0.16,1.53
+"B-tree (business_id, review_date DESC)",top (1193 reviews),0.134,0.28,Index Scan [e1_idx] | Index Scan [yelp_user_pkey],53,0.19,9.58
+"B-tree (business_id, review_date DESC)",p90 (96 reviews),0.138,0.189,Index Scan [e1_idx] | Index Scan [yelp_user_pkey],53,0.19,9.58
+"B-tree (business_id, review_date DESC)",median (20 reviews),0.166,0.283,Index Scan [e1_idx] | Index Scan [yelp_user_pkey],53,0.19,9.58

@@ -1,0 +1,22 @@
+Limit  (cost=2600.66..2600.68 rows=10 width=70) (actual time=4.842..4.844 rows=10 loops=1)
+  Buffers: shared hit=5885
+  ->  Sort  (cost=2600.66..2603.66 rows=1202 width=70) (actual time=4.841..4.843 rows=10 loops=1)
+        Sort Key: r.review_date DESC
+        Sort Method: top-N heapsort  Memory: 30kB
+        Buffers: shared hit=5885
+        ->  Nested Loop  (cost=12.35..2574.68 rows=1202 width=70) (actual time=0.179..4.685 rows=1193 loops=1)
+              Buffers: shared hit=5885
+              ->  Bitmap Heap Scan on review r  (cost=11.94..1214.71 rows=1202 width=240) (actual time=0.173..1.136 rows=1193 loops=1)
+                    Recheck Cond: ((business_id)::text = 'JoRG4pEAtorrpvR0VWhGlr'::text)
+                    Heap Blocks: exact=1109
+                    Buffers: shared hit=1113
+                    ->  Bitmap Index Scan on e1_idx  (cost=0.00..11.63 rows=1202 width=0) (actual time=0.076..0.077 rows=1193 loops=1)
+                          Index Cond: ((business_id)::text = 'JoRG4pEAtorrpvR0VWhGlr'::text)
+                          Buffers: shared hit=4
+              ->  Index Scan using yelp_user_pkey on yelp_user u  (cost=0.41..1.13 rows=1 width=28) (actual time=0.002..0.002 rows=1 loops=1193)
+                    Index Cond: ((user_id)::text = (r.user_id)::text)
+                    Buffers: shared hit=4772
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.096 ms
+Execution Time: 4.861 ms

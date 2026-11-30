@@ -1,0 +1,34 @@
+Limit  (cost=477.21..477.26 rows=20 width=50) (actual time=1.478..1.482 rows=20 loops=1)
+  Buffers: shared hit=1251
+  ->  Sort  (cost=477.21..477.38 rows=69 width=50) (actual time=1.478..1.480 rows=20 loops=1)
+        Sort Key: b.yelp_stars DESC, b.yelp_review_count DESC
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=1251
+        ->  Nested Loop Semi Join  (cost=0.85..475.37 rows=69 width=50) (actual time=0.026..1.436 rows=66 loops=1)
+              Buffers: shared hit=1251
+              ->  Nested Loop  (cost=0.57..415.08 rows=103 width=73) (actual time=0.021..0.930 rows=83 loops=1)
+                    Buffers: shared hit=1004
+                    ->  Nested Loop  (cost=0.29..250.09 rows=498 width=23) (actual time=0.011..0.371 rows=296 loops=1)
+                          Buffers: shared hit=116
+                          ->  Seq Scan on category c  (cost=0.00..1.38 rows=1 width=4) (actual time=0.005..0.007 rows=1 loops=1)
+                                Filter: (name = 'Italian'::text)
+                                Rows Removed by Filter: 29
+                                Buffers: shared hit=1
+                          ->  Index Only Scan using business_category_pkey on business_category bc  (cost=0.29..243.74 rows=498 width=27) (actual time=0.005..0.337 rows=296 loops=1)
+                                Index Cond: (category_id = c.category_id)
+                                Heap Fetches: 0
+                                Buffers: shared hit=115
+                    ->  Index Scan using business_pkey on business b  (cost=0.28..0.33 rows=1 width=50) (actual time=0.002..0.002 rows=0 loops=296)
+                          Index Cond: ((business_id)::text = (bc.business_id)::text)
+                          Filter: (is_open AND (price_range <= '2'::smallint) AND ((yelp_stars)::double precision >= '4'::double precision))
+                          Rows Removed by Filter: 1
+                          Buffers: shared hit=888
+              ->  Index Scan using business_hours_pkey on business_hours h  (cost=0.29..0.58 rows=1 width=23) (actual time=0.005..0.005 rows=1 loops=83)
+                    Index Cond: ((business_id)::text = (bc.business_id)::text)
+                    Filter: (((dow = '4'::smallint) AND (open_time < close_time) AND ('19:30:00'::time without time zone >= open_time) AND ('19:30:00'::time without time zone < close_time)) OR ((dow = ...[vector literal truncated]
+                    Rows Removed by Filter: 4
+                    Buffers: shared hit=247
+Planning:
+  Buffers: shared hit=40
+Planning Time: 0.714 ms
+Execution Time: 1.507 ms

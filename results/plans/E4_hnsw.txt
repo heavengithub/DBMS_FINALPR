@@ -1,0 +1,9 @@
+Limit  (cost=204.41..209.54 rows=10 width=31) (actual time=1.153..1.170 rows=10 loops=1)
+  Buffers: shared hit=994
+  ->  Index Scan using e4_hnsw on review_embedding  (cost=204.41..103619.50 rows=201385 width=31) (actual time=1.152..1.168 rows=10 loops=1)
+        Order By: (embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146,-0.003713684 ...[vector literal truncated]
+        Buffers: shared hit=994
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.040 ms
+Execution Time: 1.182 ms

@@ -1,0 +1,19 @@
+Limit  (cost=11745.60..11745.63 rows=10 width=70) (actual time=29.739..29.742 rows=10 loops=1)
+  Buffers: shared hit=12676
+  ->  Sort  (cost=11745.60..11748.27 rows=1067 width=70) (actual time=29.560..29.562 rows=10 loops=1)
+        Sort Key: r.review_date DESC
+        Sort Method: top-N heapsort  Memory: 30kB
+        Buffers: shared hit=12676
+        ->  Nested Loop  (cost=0.41..11722.55 rows=1067 width=70) (actual time=0.051..29.338 rows=1193 loops=1)
+              Buffers: shared hit=12676
+              ->  Seq Scan on review r  (cost=0.00..10421.30 rows=1067 width=240) (actual time=0.044..25.196 rows=1193 loops=1)
+                    Filter: ((business_id)::text = 'JoRG4pEAtorrpvR0VWhGlr'::text)
+                    Rows Removed by Filter: 200191
+                    Buffers: shared hit=7904
+              ->  Index Scan using yelp_user_pkey on yelp_user u  (cost=0.41..1.22 rows=1 width=28) (actual time=0.002..0.002 rows=1 loops=1193)
+                    Index Cond: ((user_id)::text = (r.user_id)::text)
+                    Buffers: shared hit=4772
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.178 ms
+Execution Time: 29.778 ms

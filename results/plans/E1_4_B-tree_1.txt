@@ -1,0 +1,14 @@
+Limit  (cost=0.83..23.11 rows=10 width=70) (actual time=0.015..0.059 rows=10 loops=1)
+  Buffers: shared hit=53
+  ->  Nested Loop  (cost=0.83..2513.94 rows=1128 width=70) (actual time=0.015..0.057 rows=10 loops=1)
+        Buffers: shared hit=53
+        ->  Index Scan using e1_idx on review r  (cost=0.42..1186.16 rows=1128 width=240) (actual time=0.008..0.015 rows=10 loops=1)
+              Index Cond: ((business_id)::text = 'JoRG4pEAtorrpvR0VWhGlr'::text)
+              Buffers: shared hit=13
+        ->  Index Scan using yelp_user_pkey on yelp_user u  (cost=0.41..1.17 rows=1 width=28) (actual time=0.003..0.003 rows=1 loops=10)
+              Index Cond: ((user_id)::text = (r.user_id)::text)
+              Buffers: shared hit=40
+Planning:
+  Buffers: shared hit=8
+Planning Time: 0.119 ms
+Execution Time: 0.070 ms

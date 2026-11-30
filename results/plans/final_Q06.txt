@@ -1,0 +1,41 @@
+Sort  (cost=1189.50..1189.53 rows=10 width=121) (actual time=12.202..12.211 rows=29 loops=1)
+  Sort Key: (round(avg(b.yelp_stars), 2)) DESC
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=447
+  ->  HashAggregate  (cost=1188.68..1189.34 rows=10 width=121) (actual time=12.162..12.194 rows=29 loops=1)
+        Group Key: c.name
+        Filter: (count(*) >= '50'::smallint)
+        Batches: 1  Memory Usage: 48kB
+        Buffers: shared hit=447
+        ->  Hash Left Join  (cost=556.26..936.12 rows=14432 width=21) (actual time=2.828..9.690 rows=10074 loops=1)
+              Hash Cond: ((bc.business_id)::text = (s.business_id)::text)
+              Buffers: shared hit=447
+              ->  Hash Join  (cost=397.00..738.95 rows=14432 width=40) (actual time=1.586..6.629 rows=10074 loops=1)
+                    Hash Cond: ((bc.business_id)::text = (b.business_id)::text)
+                    Buffers: shared hit=397
+                    ->  Hash Join  (cost=1.74..305.77 rows=14432 width=32) (actual time=0.016..2.997 rows=10074 loops=1)
+                          Hash Cond: (bc.category_id = c.category_id)
+                          Buffers: shared hit=111
+                          ->  Seq Scan on business_category bc  (cost=0.00..259.30 rows=14930 width=27) (actual time=0.003..0.960 rows=14930 loops=1)
+                                Buffers: shared hit=110
+                          ->  Hash  (cost=1.38..1.38 rows=29 width=13) (actual time=0.010..0.011 rows=29 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on category c  (cost=0.00..1.38 rows=29 width=13) (actual time=0.003..0.005 rows=29 loops=1)
+                                      Filter: (name <> 'Restaurants'::text)
+                                      Rows Removed by Filter: 1
+                                      Buffers: shared hit=1
+                    ->  Hash  (cost=334.56..334.56 rows=4856 width=31) (actual time=1.556..1.557 rows=4856 loops=1)
+                          Buckets: 8192  Batches: 1  Memory Usage: 368kB
+                          Buffers: shared hit=286
+                          ->  Seq Scan on business b  (cost=0.00..334.56 rows=4856 width=31) (actual time=0.002..0.776 rows=4856 loops=1)
+                                Buffers: shared hit=286
+              ->  Hash  (cost=98.56..98.56 rows=4856 width=27) (actual time=1.232..1.232 rows=4856 loops=1)
+                    Buckets: 8192  Batches: 1  Memory Usage: 344kB
+                    Buffers: shared hit=50
+                    ->  Seq Scan on business_review_stats s  (cost=0.00..98.56 rows=4856 width=27) (actual time=0.004..0.430 rows=4856 loops=1)
+                          Buffers: shared hit=50
+Planning:
+  Buffers: shared hit=28
+Planning Time: 0.384 ms
+Execution Time: 12.261 ms

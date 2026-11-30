@@ -1,0 +1,5 @@
+table_rows,matching_rows,config,median_ms,p95_ms,path,shared_hit,build_s,index_mb
+4856,32,no index (seq scan),0.939,1.368,Seq Scan,286,0,0
+4856,32,B+-tree on the 3 JSON values,0.089,0.118,Index Scan [e3_idx],31,0.01,0.05
+97120,640,no index (seq scan),13.491,15.122,Seq Scan,4352,0,0
+97120,640,B+-tree on the 3 JSON values,0.367,0.663,Index Scan [e3_idx],602,0.14,0.68

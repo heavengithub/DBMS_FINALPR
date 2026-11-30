@@ -1,0 +1,4 @@
+config,median_ms,p95_ms,path,shared_hit
+baseline (PKs only),2.072,2.451,Sort | Seq Scan | Index Only Scan [business_category_pkey] | Index Scan [business_pkey] | Index Scan [business_hours_pkey],1251
+"+ business_category(category_id, business_id)",1.63,1.926,Sort | Seq Scan | Index Only Scan [e2_bc] | Index Scan [business_pkey] | Index Scan [business_hours_pkey],1141
+"+ business(price_range, yelp_stars)",1.847,2.164,Sort | Seq Scan | Index Only Scan [e2_bc] | Index Scan [business_pkey] | Index Scan [business_hours_pkey],1141

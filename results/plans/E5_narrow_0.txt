@@ -1,0 +1,38 @@
+Limit  (cost=205.72..1956.73 rows=20 width=8) (actual time=2.149..2.151 rows=0 loops=1)
+  Buffers: shared hit=1746
+  ->  Nested Loop Semi Join  (cost=205.72..373432.35 rows=4263 width=8) (actual time=2.148..2.149 rows=0 loops=1)
+        Buffers: shared hit=1746
+        ->  Nested Loop  (cost=204.98..201236.68 rows=201219 width=1567) (actual time=1.742..1.973 rows=40 loops=1)
+              Buffers: shared hit=1605
+              ->  Index Scan using e5_hnsw on review_embedding e  (cost=204.56..103113.13 rows=201219 width=1567) (actual time=1.727..1.775 rows=40 loops=1)
+                    Order By: (embedding <=> '[0.0693916,-0.004256865,-0.028599292,-0.067699574,-0.013528315,0.0014454925,-0.008758033,0.00012013636,-0.029544586,-0.013490358,0.01540564,-0.0011662146, ...[vector literal truncated]
+                    Buffers: shared hit=1445
+              ->  Index Scan using review_pkey on review r  (cost=0.42..0.49 rows=1 width=46) (actual time=0.004..0.004 rows=1 loops=40)
+                    Index Cond: ((review_id)::text = (e.review_id)::text)
+                    Buffers: shared hit=160
+        ->  Nested Loop  (cost=0.74..0.85 rows=1 width=46) (actual time=0.004..0.004 rows=0 loops=40)
+              Buffers: shared hit=141
+              ->  Hash Join  (cost=0.61..0.67 rows=1 width=50) (actual time=0.004..0.004 rows=0 loops=40)
+                    Hash Cond: ((bc.business_id)::text = (b.business_id)::text)
+                    Buffers: shared hit=127
+                    ->  Index Only Scan using business_category_pkey on business_category bc  (cost=0.29..0.34 rows=3 width=27) (actual time=0.004..0.004 rows=3 loops=3)
+                          Index Cond: (business_id = (r.business_id)::text)
+                          Heap Fetches: 0
+                          Buffers: shared hit=7
+                    ->  Hash  (cost=0.31..0.31 rows=1 width=23) (actual time=0.003..0.003 rows=0 loops=40)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=120
+                          ->  Index Scan using business_pkey on business b  (cost=0.28..0.31 rows=1 width=23) (actual time=0.003..0.003 rows=0 loops=40)
+                                Index Cond: ((business_id)::text = (r.business_id)::text)
+                                Filter: (is_open AND (price_range <= '2'::smallint) AND ((yelp_stars)::double precision >= '4.5'::double precision))
+                                Rows Removed by Filter: 1
+                                Buffers: shared hit=120
+              ->  Index Scan using category_pkey on category c  (cost=0.14..0.16 rows=1 width=4) (actual time=0.001..0.001 rows=0 loops=7)
+                    Index Cond: (category_id = bc.category_id)
+                    Filter: (name = 'Italian'::text)
+                    Rows Removed by Filter: 1
+                    Buffers: shared hit=14
+Planning:
+  Buffers: shared hit=47
+Planning Time: 0.707 ms
+Execution Time: 2.177 ms

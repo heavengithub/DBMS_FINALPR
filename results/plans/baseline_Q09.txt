@@ -1,0 +1,29 @@
+Limit  (cost=1586.25..1586.28 rows=10 width=86) (actual time=5.469..5.472 rows=10 loops=1)
+  Buffers: shared hit=1249
+  ->  Sort  (cost=1586.25..1595.90 rows=3858 width=86) (actual time=5.468..5.470 rows=10 loops=1)
+        Sort Key: ((m.centroid <=> t.centroid))
+        Sort Method: top-N heapsort  Memory: 27kB
+        Buffers: shared hit=1249
+        ->  Nested Loop  (cost=383.77..1502.88 rows=3858 width=86) (actual time=1.139..4.844 rows=3860 loops=1)
+              Join Filter: ((m.business_id)::text <> (t.business_id)::text)
+              Rows Removed by Join Filter: 1
+              Buffers: shared hit=1249
+              ->  Index Scan using mv_business_embedding_pk on mv_business_embedding t  (cost=0.28..2.50 rows=1 width=1567) (actual time=0.004..0.006 rows=1 loops=1)
+                    Index Cond: ((business_id)::text = 'JoRG4pEAtorrpvR0VWhGlr'::text)
+                    Buffers: shared hit=3
+              ->  Hash Join  (cost=383.49..1403.93 rows=3858 width=1613) (actual time=1.125..2.474 rows=3861 loops=1)
+                    Hash Cond: ((m.business_id)::text = (b.business_id)::text)
+                    Buffers: shared hit=1246
+                    ->  Seq Scan on mv_business_embedding m  (cost=0.00..1007.87 rows=4787 width=1567) (actual time=0.001..0.467 rows=4787 loops=1)
+                          Buffers: shared hit=960
+                    ->  Hash  (cost=334.56..334.56 rows=3914 width=46) (actual time=1.119..1.119 rows=3914 loops=1)
+                          Buckets: 4096  Batches: 1  Memory Usage: 337kB
+                          Buffers: shared hit=286
+                          ->  Seq Scan on business b  (cost=0.00..334.56 rows=3914 width=46) (actual time=0.002..0.640 rows=3914 loops=1)
+                                Filter: is_open
+                                Rows Removed by Filter: 942
+                                Buffers: shared hit=286
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.123 ms
+Execution Time: 5.492 ms

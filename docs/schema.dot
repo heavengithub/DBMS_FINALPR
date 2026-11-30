@@ -1,0 +1,86 @@
+digraph schema {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.35, ranksep=0.9, bgcolor="white", pad=0.2];
+  node  [shape=plaintext, fontname="Helvetica", fontsize=10];
+  edge  [color="#555555", arrowhead=crow, arrowtail=tee, dir=both, penwidth=1.1];
+  yelp_user [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>yelp_user</b></td></tr>
+    <tr><td align="left"><u>user_id</u></td><td port="pk" align="left">varchar(22)</td></tr>
+    <tr><td align="left">name</td><td align="left">text</td></tr>
+    <tr><td align="left">yelping_since</td><td align="left">timestamp</td></tr>
+    <tr><td align="left">yelp_review_count, fans</td><td align="left">int ≥ 0</td></tr>
+    <tr><td align="left">average_stars</td><td align="left">numeric(3,2)</td></tr>
+    <tr><td align="left"><i>ingest_run_id</i></td><td align="left">FK</td></tr></table>>];
+  review [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>review</b></td></tr>
+    <tr><td align="left"><u>review_id</u></td><td port="pk" align="left">varchar(22)</td></tr>
+    <tr><td port="u" align="left"><i>user_id</i></td><td align="left">FK NOT NULL</td></tr>
+    <tr><td port="b" align="left"><i>business_id</i></td><td align="left">FK NOT NULL</td></tr>
+    <tr><td align="left">stars</td><td align="left">smallint 1..5</td></tr>
+    <tr><td align="left">useful, funny, cool</td><td align="left">int ≥ 0</td></tr>
+    <tr><td align="left">review_text</td><td align="left">text (trigger: non-blank)</td></tr>
+    <tr><td align="left">review_date</td><td align="left">timestamp (trigger)</td></tr>
+    <tr><td align="left"><i>ingest_run_id</i></td><td align="left">FK, NULL = app</td></tr></table>>];
+  review_embedding [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#00b894">
+    <tr><td bgcolor="#d4f3ec" colspan="2"><b>review_embedding</b></td></tr>
+    <tr><td port="pk" align="left"><u><i>review_id</i></u></td><td align="left">PK + FK (1:1)</td></tr>
+    <tr><td port="m" align="left"><i>model_id</i></td><td align="left">FK</td></tr>
+    <tr><td align="left">embedding</td><td align="left">vector(384)  [HNSW]</td></tr></table>>];
+  embedding_model [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#00b894">
+    <tr><td bgcolor="#d4f3ec" colspan="2"><b>embedding_model</b></td></tr>
+    <tr><td align="left"><u>model_id</u></td><td port="pk" align="left">smallserial</td></tr>
+    <tr><td align="left">name</td><td align="left">text UNIQUE</td></tr>
+    <tr><td align="left">dim</td><td align="left">smallint</td></tr></table>>];
+  business [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>business</b></td></tr>
+    <tr><td align="left"><u>business_id</u></td><td port="pk" align="left">varchar(22)</td></tr>
+    <tr><td align="left">name, address, city, state, postal_code</td><td align="left">text</td></tr>
+    <tr><td align="left">latitude, longitude</td><td align="left">double (range CHECK)</td></tr>
+    <tr><td align="left">yelp_stars</td><td align="left">numeric(2,1), step .5</td></tr>
+    <tr><td align="left">yelp_review_count</td><td align="left">int ≥ 0</td></tr>
+    <tr><td align="left">is_open</td><td align="left">boolean</td></tr>
+    <tr><td align="left">price_range</td><td align="left">smallint 1..4</td></tr>
+    <tr><td align="left">attributes</td><td align="left">jsonb object [B+-tree on values]</td></tr>
+    <tr><td align="left"><i>ingest_run_id</i></td><td align="left">FK</td></tr></table>>];
+  business_review_stats [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#f47230">
+    <tr><td bgcolor="#fde3d3" colspan="2"><b>business_review_stats</b> (trigger-maintained)</td></tr>
+    <tr><td port="pk" align="left"><u><i>business_id</i></u></td><td align="left">PK + FK (1:1)</td></tr>
+    <tr><td align="left">n_reviews, sum_stars</td><td align="left">int</td></tr>
+    <tr><td align="left">last_review_at</td><td align="left">timestamp</td></tr>
+    <tr><td align="left">avg_stars</td><td align="left">numeric (trigger)</td></tr></table>>];
+  business_category [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>business_category</b></td></tr>
+    <tr><td port="b" align="left"><u><i>business_id</i></u></td><td align="left">PK, FK</td></tr>
+    <tr><td port="c" align="left"><u><i>category_id</i></u></td><td align="left">PK, FK</td></tr></table>>];
+  category [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>category</b></td></tr>
+    <tr><td align="left"><u>category_id</u></td><td port="pk" align="left">serial</td></tr>
+    <tr><td align="left">name</td><td align="left">text UNIQUE</td></tr></table>>];
+  business_hours [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#257de0">
+    <tr><td bgcolor="#dbe9fa" colspan="2"><b>business_hours</b></td></tr>
+    <tr><td port="b" align="left"><u><i>business_id</i></u></td><td align="left">PK, FK</td></tr>
+    <tr><td align="left"><u>dow</u></td><td align="left">smallint 0..6</td></tr>
+    <tr><td align="left">open_time, close_time</td><td align="left">time</td></tr></table>>];
+  ingest_run [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#888888">
+    <tr><td bgcolor="#eeeeee" colspan="2"><b>ingest_run</b> (lineage)</td></tr>
+    <tr><td align="left"><u>run_id</u></td><td port="pk" align="left">serial</td></tr>
+    <tr><td align="left">source_name, status</td><td align="left">text</td></tr>
+    <tr><td align="left">source_files, params, row_counts</td><td align="left">jsonb</td></tr>
+    <tr><td align="left">started_at, finished_at</td><td align="left">timestamptz</td></tr></table>>];
+  data_quality_issue [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#888888">
+    <tr><td bgcolor="#eeeeee" colspan="2"><b>data_quality_issue</b></td></tr>
+    <tr><td port="pk" align="left"><u>issue_id</u></td><td align="left">bigserial</td></tr>
+    <tr><td port="r" align="left"><i>run_id</i></td><td align="left">FK</td></tr>
+    <tr><td align="left">entity, entity_key, rule, action, detail</td><td align="left">text</td></tr></table>>];
+
+  yelp_user:pk:e -> review:u:w;
+  business:pk:e -> review:b:w;
+  review:pk:e -> review_embedding:pk:w [arrowhead=teeodot];
+  embedding_model:pk:e -> review_embedding:m:w;
+  business:pk:e -> business_category:b:w;
+  category:pk:e -> business_category:c:w;
+  business:pk:e -> business_hours:b:w;
+  business:pk:e -> business_review_stats:pk:w [arrowhead=teeodot];
+  ingest_run:pk:e -> data_quality_issue:r:w;
+  {rank=same; ingest_run; yelp_user; business; category;}
+  {rank=same; data_quality_issue; review; business_category; business_hours; business_review_stats; embedding_model;}
+}

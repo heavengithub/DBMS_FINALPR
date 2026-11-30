@@ -1,0 +1,7 @@
+Aggregate  (cost=26.26..26.27 rows=1 width=8) (actual time=0.034..0.034 rows=1 loops=1)
+  Buffers: shared hit=31
+  ->  Index Scan using e3_idx on business  (cost=0.28..26.18 rows=31 width=0) (actual time=0.011..0.030 rows=32 loops=1)
+        Index Cond: (((attributes ->> 'WiFi'::text) = 'free'::text) AND ((attributes ->> 'OutdoorSeating'::text) = 'true'::text) AND ((attributes ->> 'GoodForKids'::text) = 'true'::text))
+        Buffers: shared hit=31
+Planning Time: 0.052 ms
+Execution Time: 0.047 ms

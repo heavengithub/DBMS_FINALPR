@@ -1,0 +1,29 @@
+Limit  (cost=27232.22..27232.27 rows=20 width=143) (actual time=131.484..131.489 rows=7 loops=1)
+  Buffers: shared hit=15832
+  ->  Sort  (cost=27232.22..27232.53 rows=123 width=143) (actual time=131.483..131.487 rows=7 loops=1)
+        Sort Key: (((avg(CASE WHEN (r.review_date >= ((max(review.review_date) - '1 year'::interval))) THEN r.stars ELSE NULL::smallint END)) - (avg(CASE WHEN (r.review_date < ((max(review.review_date) - '1 year'::interval))) THEN r.stars ELSE NULL::smallint END))))
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=15832
+        ->  Nested Loop  (cost=26884.42..27228.95 rows=123 width=143) (actual time=129.977..131.471 rows=7 loops=1)
+              Buffers: shared hit=15832
+              ->  HashAggregate  (cost=26884.13..27007.10 rows=152 width=103) (actual time=129.460..131.396 rows=8 loops=1)
+                    Group Key: r.business_id
+                    Filter: ((sum(CASE WHEN (r.review_date < ((max(review.review_date) - '1 year'::interval))) THEN 1 ELSE 0 END) >= 5) AND (sum(CASE WHEN (r.review_date >= ((max(review.review_date) - ...[vector literal truncated]
+                    Batches: 1  Memory Usage: 2257kB
+                    Rows Removed by Filter: 4779
+                    Buffers: shared hit=15808
+                    ->  Nested Loop  (cost=10421.30..22352.99 rows=201384 width=41) (actual time=37.001..88.700 rows=201384 loops=1)
+                          Buffers: shared hit=15808
+                          ->  Aggregate  (cost=10421.30..10421.31 rows=1 width=8) (actual time=36.988..36.990 rows=1 loops=1)
+                                Buffers: shared hit=7904
+                                ->  Seq Scan on review  (cost=0.00..9917.84 rows=201384 width=8) (actual time=0.006..13.662 rows=201384 loops=1)
+                                      Buffers: shared hit=7904
+                          ->  Seq Scan on review r  (cost=0.00..9917.84 rows=201384 width=33) (actual time=0.010..14.738 rows=201384 loops=1)
+                                Buffers: shared hit=7904
+              ->  Index Scan using business_pkey on business b  (cost=0.28..1.44 rows=1 width=39) (actual time=0.007..0.007 rows=1 loops=8)
+                    Index Cond: ((business_id)::text = (r.business_id)::text)
+                    Filter: is_open
+                    Rows Removed by Filter: 0
+                    Buffers: shared hit=24
+Planning Time: 0.320 ms
+Execution Time: 131.551 ms
